@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checklist 30 Hari Premium</title>
+
+<style>
+:root{
+--bg1:#fdf2f8;
+--bg2:#eef2ff;
+--card:#ffffff;
+--text:#222;
+--pink:#ec4899;
+--line:#e5e7eb;
+}
+
+body.dark{
+--bg1:#111827;
+--bg2:#1f2937;
+--card:#111827;
+--text:#f9fafb;
+--pink:#f472b6;
+--line:#374151;
+}
+
+body{
+margin:0;
+padding:20px;
+font-family:Arial,sans-serif;
+background:linear-gradient(135deg,var(--bg1),var(--bg2));
+color:var(--text);
+transition:.3s;
+}
+
+.card{
+max-width:1350px;
+margin:auto;
+background:var(--card);
+padding:20px;
+border-radius:20px;
+box-shadow:0 10px 30px rgba(0,0,0,.08);
+}
+
+h1{text-align:center;margin:0}
+p{text-align:center;color:gray}
+
+.topbar{
+display:flex;
+gap:10px;
+justify-content:center;
+flex-wrap:wrap;
+margin:15px 0;
+}
+
+button{
+border:none;
+padding:10px 16px;
+border-radius:12px;
+background:var(--pink);
+color:#fff;
+font-weight:bold;
+cursor:pointer;
+}
+
+.stats{
+display:flex;
+gap:10px;
+justify-content:center;
+flex-wrap:wrap;
+margin:15px 0;
+}
+
+.box{
+background:#f3f4f6;
+padding:10px 15px;
+border-radius:12px;
+font-weight:bold;
+}
+
+.progress{
+width:100%;
+height:22px;
+background:#e5e7eb;
+border-radius:30px;
+overflow:hidden;
+margin:15px 0;
+}
+
+.bar{
+height:100%;
+width:0%;
+background:linear-gradient(90deg,#22c55e,#16a34a);
+color:#fff;
+text-align:center;
+font-size:12px;
+line-height:22px;
+font-weight:bold;
+transition:.4s;
+}
+
+.wrap{
+overflow:auto;
+max-height:70vh;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th,td{
+border:1px solid var(--line);
+padding:8px;
+text-align:center;
+font-size:14px;
+}
+
+th{
+background:var(--pink);
+color:#fff;
+position:sticky;
+top:0;
+}
+
+td.click{
+cursor:pointer;
+font-size:22px;
+}
+
+.locked{
+cursor:not-allowed;
+background:#dcfce7;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h1>🌸 Checklist 30 Hari Premium</h1>
+<p id="quote"></p>
+
+<div class="topbar">
+<button onclick="toggleDark()">🌙 Dark Mode</button>
+<button onclick="setReminder()">⏰ Reminder</button>
+<button onclick="downloadPDF()">📄 Export PDF</button>
+<button onclick="resetAll()">♻️ Reset</button>
+</div>
+
+<div class="stats">
+<div class="box">🔥 Streak: <span id="streak">0</span></div>
+<div class="box">✔️ Total: <span id="total">0</span></div>
+<div class="box">❌ Gagal: <span id="fail">0</span></div>
+</div>
+
+<div class="progress">
+<div class="bar" id="bar">0%</div>
+</div>
+
+<div class="wrap">
+<table>
+<thead>
+<tr>
+<th>Hari</th>
+<th>Tanggal</th>
+<th>Joging</th>
+<th>Duha</th>
+<th>Loker</th>
+<th>Edit</th>
+<th>Admin</th>
+<th>Inggris</th>
+<th>Affiliate</th>
+</tr>
+</thead>
+<tbody id="tb"></tbody>
+</table>
+</div>
+
+</div>
+
+<script>
+const tb=document.getElementById("tb");
+
+const quotes=[
+"Sedikit demi sedikit jadi bukit.",
+"Disiplin hari ini, sukses nanti.",
+"Konsisten lebih penting dari sempurna.",
+"Jangan kalah sama rasa malas.",
+"Langkah kecil tetap kemajuan.",
+"Hari ini produktif, masa depan cerah."
+];
+
+document.getElementById("quote").innerText=
+quotes[Math.floor(Math.random()*quotes.length)];
+
+let start=new Date();
+
+for(let i=1;i<=30;i++){
+
+let t=new Date(start);
+t.setDate(start.getDate()+(i-1));
+
+let tanggal=t.toLocaleDateString("id-ID");
+
+let row=`<tr>
+<td>${i}</td>
+<td>${tanggal}</td>`;
+
+for(let j=0;j<7;j++){
+row+=`<td class="click" onclick="toggleCell(this)">⬜</td>`;
+}
+
+row+="</tr>";
+tb.innerHTML+=row;
+}
+
+function toggleCell(td){
+
+if(td.classList.contains("locked")) return;
+
+let pilih=confirm("OK = ✔️\nCancel = ❌");
+
+td.innerHTML=pilih?"✔️":"❌";
+td.classList.add("locked");
+
+calc();
+saveData();
+}
+
+function calc(){
+
+let done=0,fail=0,streak=0,totalCell=210;
+
+document.querySelectorAll("#tb tr").forEach(row=>{
+
+let cells=row.querySelectorAll("td");
+let full=true;
+
+cells.forEach((x,i)=>{
+if(i>1){
+
+if(x.innerHTML==="✔️") done++;
+if(x.innerHTML==="❌"){fail++;full=false;}
+if(x.innerHTML!=="✔️") full=false;
+
+}
+});
+
+if(full) streak++;
+
+});
+
+document.getElementById("total").innerText=done;
+document.getElementById("fail").innerText=fail;
+document.getElementById("streak").innerText=streak;
+
+let persen=Math.round((done/totalCell)*100);
+let bar=document.getElementById("bar");
+bar.style.width=persen+"%";
+bar.innerText=persen+"%";
+}
+
+function saveData(){
+
+let data=[];
+
+document.querySelectorAll("#tb tr").forEach(row=>{
+let cells=row.querySelectorAll("td");
+
+for(let i=2;i<cells.length;i++){
+data.push({
+isi:cells[i].innerHTML,
+lock:cells[i].classList.contains("locked")
+});
+}
+});
+
+localStorage.setItem("check30hari",JSON.stringify(data));
+}
+
+function loadData(){
+
+let data=JSON.parse(localStorage.getItem("check30hari")||"[]");
+let n=0;
+
+document.querySelectorAll("#tb tr").forEach(row=>{
+let cells=row.querySelectorAll("td");
+
+for(let i=2;i<cells.length;i++){
+
+if(data[n]){
+cells[i].innerHTML=data[n].isi;
+if(data[n].lock) cells[i].classList.add("locked");
+}
+
+n++;
+}
+});
+
+calc();
+}
+
+function toggleDark(){
+document.body.classList.toggle("dark");
+localStorage.setItem("darkmode",
+document.body.classList.contains("dark"));
+}
+
+if(localStorage.getItem("darkmode")==="true"){
+document.body.classList.add("dark");
+}
+
+function setReminder(){
+
+let jam=prompt("Masukkan jam reminder (contoh 05:40)");
+
+if(jam){
+alert("Reminder disimpan jam "+jam+"\n(Browser akan mengingat, notif aktif jika diizinkan)");
+localStorage.setItem("reminderJam",jam);
+}
+}
+
+function checkReminder(){
+
+let jam=localStorage.getItem("reminderJam");
+if(!jam) return;
+
+let now=new Date();
+let waktu=String(now.getHours()).padStart(2,"0")+":"+
+String(now.getMinutes()).padStart(2,"0");
+
+if(waktu===jam){
+alert("⏰ Waktunya produktif!");
+}
+}
+
+setInterval(checkReminder,60000);
+
+function downloadPDF(){
+window.print();
+}
+
+function resetAll(){
+if(confirm("Reset semua data?")){
+localStorage.clear();
+location.reload();
+}
+}
+
+loadData();
+</script>
+
+</body>
+</html>
